@@ -993,56 +993,15 @@ async function validaResponsavelFederal (num) {
         if ((cliente.processo.estado === "BA")) {
             return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
         }
-        
-       /*  if (cliente.processo.estado === "BA") {
-            return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-        }
-
-        if (setimoDigito === 0 || setimoDigito === 1)
-            return {responsavel: "MARCUS VINICIUS DE SOUZA MORAIS",executor: "MARCUS VINICIUS DE SOUZA MORAIS"}
-
-        if (setimoDigito === 2 || setimoDigito === 3 || setimoDigito === 4)
-            return {responsavel: "SARA GONÇALVES PINHEIRO",executor: "SARA GONÇALVES PINHEIRO"}
-
-        if (setimoDigito === 5 || setimoDigito === 6 || setimoDigito === 7)
-            return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-
-        if (setimoDigito === 8 || setimoDigito === 9)
-            return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"} */
     }
 
     if (natureza === "PREVIDENCIÁRIA") {
         if (digitoVerificador === "403") { //Processos do TRF3
             return {responsavel: "DIEGO MELO SOBRINHO",executor: "DIEGO MELO SOBRINHO"}
-
-            if (setimoDigito === 0 || setimoDigito === 1)
-                return {responsavel: "MARCUS VINICIUS DE SOUZA MORAIS",executor: "MARCUS VINICIUS DE SOUZA MORAIS"}
-
-            if (setimoDigito === 2 || setimoDigito === 3 || setimoDigito === 4)
-                return {responsavel: "SARA GONÇALVES PINHEIRO",executor: "SARA GONÇALVES PINHEIRO"}
-
-            if (setimoDigito === 5 || setimoDigito === 6 || setimoDigito === 7)
-                return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-
-            if (setimoDigito === 8 || setimoDigito === 9)
-                return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"}
         }
 
         if ((digitoVerificador === "405" && numeroProcesso.search('080') === 0) || (digitoVerificador === "405" && cliente.processo.merito === "MANDADO DE SEGURANÇA")) { //Processos do TRF5
-
             return {responsavel: "DIEGO MELO SOBRINHO",executor: "DIEGO MELO SOBRINHO"}
-
-            if (setimoDigito === 0 || setimoDigito === 1)
-                return {responsavel: "MARCUS VINICIUS DE SOUZA MORAIS",executor: "MARCUS VINICIUS DE SOUZA MORAIS"}
-
-            if (setimoDigito === 2 || setimoDigito === 3 || setimoDigito === 4)
-                return {responsavel: "SARA GONÇALVES PINHEIRO",executor: "SARA GONÇALVES PINHEIRO"}
-
-            if (setimoDigito === 5 || setimoDigito === 6 || setimoDigito === 7)
-                return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-
-            if (setimoDigito === 8 || setimoDigito === 9)
-                return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"}
         }
 
         else {
@@ -1051,51 +1010,7 @@ async function validaResponsavelFederal (num) {
                     return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"}
                 }
 
-                /* const responsavel = function responsavel () {
-                    // Verifica se há um valor armazenado no localStorage para o índice atual
-                    if (!localStorage.getItem('currentIndex')) {
-                        localStorage.setItem('currentIndex', '0')
-                    }
-    
-                    // Array com os elementos que serão alternados
-                    const elementos = ["KEVEN FARO DE CARVALHO", "FERNANDO HENRIQUE BARBOZA NASCIMENTO", "ITALO DE ANDRADE BEZERRA"]
-    
-                    // Obtém o índice atual do localStorage e converte para número
-                    let currentIndex = parseInt(localStorage.getItem('currentIndex'))
-    
-                    // Obtém o elemento atual do array com base no índice atual
-                    const elementoAtual = elementos[currentIndex]
-    
-                    // Incrementa o índice atual para apontar para o próximo elemento
-                    currentIndex = (currentIndex + 1) % elementos.length
-    
-                    // Armazena o novo índice atual no localStorage
-                    localStorage.setItem('currentIndex', currentIndex.toString());
-    
-                    return elementoAtual
-    
-                } */
-
-                //const advogado = responsavel()
-                
-                // Retorna o elemento atual
-                //return {responsavel: advogado,executor: advogado}
-
-                return {responsavel: "MARCUS VINICIUS DE SOUZA MORAIS",executor: "MARCUS VINICIUS DE SOUZA MORAIS"}
-                if (setimoDigito === 3 || setimoDigito === 4)
-                    return {responsavel: "DIEGO MELO SOBRINHO",executor: "DIEGO MELO SOBRINHO"}
-
-                if (setimoDigito === 5 || setimoDigito === 6)
-                    return {responsavel: "SARA GONÇALVES PINHEIRO",executor: "SARA GONÇALVES PINHEIRO"}
-
-                if (setimoDigito === 7)
-                    return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"}
-
-                if (setimoDigito === 9)
-                    return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-
-                if (setimoDigito === 8)
-                    return {responsavel: "PABLO DIAS MARIANO",executor: "PABLO DIAS MARIANO"}
+                return {responsavel: "DIEGO MELO SOBRINHO",executor: "DIEGO MELO SOBRINHO"}
             }
             if (secao === "8501") //Processos da seção de Itabaiana
                 return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
@@ -1111,25 +1026,11 @@ async function validaResponsavelFederal (num) {
                 return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
 
                 return {responsavel: "DIEGO MELO SOBRINHO",executor: "DIEGO MELO SOBRINHO"}
-                if (setimoDigito === 0 || setimoDigito === 1)
-                    return {responsavel: "MARCUS VINICIUS DE SOUZA MORAIS",executor: "MARCUS VINICIUS DE SOUZA MORAIS"}
-    
-                if (setimoDigito === 2 || setimoDigito === 3 || setimoDigito === 4)
-                    return {responsavel: "SARA GONÇALVES PINHEIRO",executor: "SARA GONÇALVES PINHEIRO"}
-    
-                if (setimoDigito === 5 || setimoDigito === 6 || setimoDigito === 7)
-                    return {responsavel: "ANA CAROLINA SOARES DE MELO",executor: "ANA CAROLINA SOARES DE MELO"}
-    
-                if (setimoDigito === 8 || setimoDigito === 9)
-                    return {responsavel: "KEVEN FARO DE CARVALHO",executor: "KEVEN FARO DE CARVALHO"}
                 
         }
     }
     
     if (natureza === "CÍVEL" || natureza === "CONSUMIDOR" || natureza === "SERVIDOR PÚBLICO" || natureza === "BANCÁRIO") { //Processos de natureza cível
-        /* if (cliente.processo.estado === "DF" || cliente.processo.estado === "GO") {
-            return {responsavel: "BRUNO PRADO GUIMARAES",executor: "BRUNO PRADO GUIMARAES"}
-        } */
         return {responsavel: "ALÃ FEITOSA CARVALHO",executor: "ALÃ FEITOSA CARVALHO"}
     }
 }
@@ -1965,7 +1866,7 @@ async function preenchimentoFormularioPreProcesso() {
             "inss digital": "SILVANIA PINHEIRO DE LEMOS",
             previdenciario: {
                 bsb: "BRUNO PRADO GUIMARAES",
-                outros: "MARCUS VINICIUS DE SOUZA MORAIS"
+                outros: "DIEGO MELO SOBRINHO"
             },
             trabalhista: "FELIPE PANTA CARDOSO"
         }
