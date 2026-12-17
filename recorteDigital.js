@@ -7,6 +7,13 @@ function exportToExcel(data) {
     const nome = setNameFile()
     
     const worksheet = XLSX.utils.json_to_sheet(data)
+    // As datas do Recorte não têm horário. Elimina frações geradas pelo fuso no SheetJS.
+    for (let row = 2; row <= data.length + 1; row++) {
+        for (const column of ["C", "D"]) {
+            const cell = worksheet[column + row]
+            if (cell?.t === "n") cell.v = Math.round(cell.v)
+        }
+    }
 
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório")
@@ -14,109 +21,129 @@ function exportToExcel(data) {
     XLSX.writeFile(workbook, nome)
 }
 
-function addItemsToTable() {    
-    const items = Array.from(document.querySelectorAll("#publication-detail-item")).map(item => {
-        const info = item.querySelector("#info")
-        const extra = item.querySelector("#extra")
-        const [ dDay, dMonth, dYear ] = info.querySelector("div:nth-child(1) > div:nth-child(1) > label.info-content")?.innerText?.match(/\d{2}\/\d{2}\/\d{4}/)[0]?.split("/")
-        const [ pDay, pMonth, pYear ] = info.querySelector("div:nth-child(1) > div:nth-child(2) > label.info-content")?.innerText?.match(/\d{2}\/\d{2}\/\d{4}/)[0]?.split("/")
-        const row = {
-            "CÃ“DIGO WEBJUR": "-",
-            ESTADO: info.querySelector("div:nth-child(1) > div:nth-child(3) > label.info-content")?.innerText,
-            "DATA DISP": new Date(dYear, dMonth-1, dDay),
-            "DATA PUBLIC": new Date(pYear, pMonth-1, pDay),
-            COMENTARIO: "-",
-            TRIBUNAL: info.querySelector("div:nth-child(1) > div:nth-child(5) > label.info-content")?.innerText,
-            PAGINA: info.querySelector("div:nth-child(2) > div:nth-child(4) > label.info-content")?.innerText,
-            "NRO. PROCESSO": info.querySelector("div:nth-child(2) > div:nth-child(1) > label.info-content")?.innerText,
-            LOCAL: info.querySelector("div:nth-child(2) > div:nth-child(2) > label.info-content")?.innerText,
-            CIDADE: "-",
-            "PUBLICAÃ‡ÃƒO": extra.querySelector("div > span")?.innerText
-        }
-        return row
-    })
-
-    return items
+function recorteDate(value) {
+    const match = value?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
+    if (match) {
+        const [, day, month, year] = match.map(Number)
+        const date = new Date(year, month - 1, day)
+        if (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day)
+            return date
+    }
+    throw new Error("Data de disponibilização ou publicação inválida.")
 }
 
-/*
-    <li>
-        <dxbl-menu-item adaptive-priority="0" class="dxbl-menu-item" data-dx-style="--dxbl-menu-item-indent-count: 0" dxbl-render-guid="id49890865-f9c7-4645-8078-1cd108892c60" style="--dxbl-menu-item-indent-count: 0;" data-qa-dxbl-loaded="">
-            <a class="dxbl-btn dxbl-btn-text-none" role="none">
-                <div class="dxbl-menu-item-text-container">
-                    <span class="dxbl-menu-item-text">Salvar extrato</span>
-                </div>
-            </a>
-        </dxbl-menu-item>
-    </li>
-*/
+function addItemsToTable(root = document) {
+    const modern = root.querySelectorAll(".pd-lista .pd-item")
+    const items = modern.length ? modern : root.querySelectorAll("#publication-detail-item")
+    return Array.from(items, item => {
+        const fields = new Map()
+        if (modern.length) {
+            for (const label of item.querySelectorAll(".pd-dados b")) {
+                const key = label.textContent.replace(/:\s*$/, "").trim().toLowerCase()
+                const value = label.parentElement.cloneNode(true)
+                value.querySelector("b").remove()
+                fields.set(key, value.textContent.trim())
+            }
+        }
+        const field = (name, column, position) => modern.length ? fields.get(name) :
+            item.querySelector(`#info div:nth-child(${column}) > div:nth-child(${position}) > label.info-content`)?.innerText.trim()
 
-function createButtonRecorte() {
-    // Retorna o botão existente sem recriá-lo
-    const existingButton = document.getElementById("extrato_save");
+        const body = item.querySelector(modern.length ? ".pd-texto" : "#extra div > span")
+        // Em documentos sem renderização, innerText ignora as quebras de linha de <br>.
+        if (!root.defaultView) body?.querySelectorAll("br").forEach(br => br.replaceWith("\n"))
+        const publication = body?.innerText.trim()
+        if (!publication) throw new Error("Publicação sem texto. Aguarde o carregamento e tente novamente.")
 
-    if (existingButton) {
-        return existingButton;
+        // Preservar os cabeçalhos e a ordem da planilha legada.
+        return {
+            "CÃ“DIGO WEBJUR": "-",
+            ESTADO: field("uf", 1, 3),
+            "DATA DISP": recorteDate(field("data de disponibilização", 1, 1)),
+            "DATA PUBLIC": recorteDate(field("data de publicação", 1, 2)),
+            COMENTARIO: "-",
+            TRIBUNAL: field("caderno", 1, 5),
+            PAGINA: field("página", 2, 4),
+            "NRO. PROCESSO": field("número do processo", 2, 1),
+            LOCAL: field("vara", 2, 2),
+            CIDADE: "-",
+            "PUBLICAÃ‡ÃƒO": publication
+        }
+    })
+}
+
+async function collectRecorteRows() {
+    const rows = addItemsToTable()
+    if (!rows.length) throw new Error("Nenhuma publicação carregada.")
+    const totalText = document.querySelector(".pd-rodape")?.textContent.match(/Total de Publicações:\s*([\d.]+)/i)?.[1]
+    const total = Number(totalText?.replaceAll(".", ""))
+    if (!document.querySelector(".pd-item") || rows.length === total) return rows
+
+    const current = Number(document.querySelector(".pd-pagina-atual")?.textContent || 1)
+    const pages = new Map([[current, rows]])
+    const pending = new Map()
+    function enqueue(root) {
+        for (const link of root.querySelectorAll(".pd-paginas a[href]")) {
+            const url = new URL(link.getAttribute("href"), location.href)
+            const page = Number(url.searchParams.get("PageNumber") || 1)
+            if (url.origin === location.origin && url.pathname === location.pathname &&
+                Number.isInteger(page) && page > 0 && !pages.has(page))
+                pending.set(page, url)
+        }
     }
-
-    const bar = Array.from(document.querySelectorAll("dxbl-menu ul"))
-        .find(menu => menu.innerText.includes("Home"));
-
-    if (!bar) {
-        console.warn("A barra de menu não foi encontrada.");
-        return null;
+    enqueue(document)
+    for (const [page, url] of pending) {
+        const response = await fetch(url, { redirect: "error" })
+        if (!response.ok) throw new Error("Falha ao carregar a página " + page)
+        const root = new DOMParser().parseFromString(await response.text(), "text/html")
+        const nextRows = addItemsToTable(root)
+        if (Number(root.querySelector(".pd-pagina-atual")?.textContent) !== page || !nextRows.length)
+            throw new Error("Não foi possível validar a página " + page)
+        pages.set(page, nextRows)
+        enqueue(root)
     }
-
-    const li = document.createElement("li");
-    li.id = "buttonExtractReport";
-    li.classList.add(
-        "dxbl-menu-list-item",
-        "dxbl-menu-item-pos-start"
-    );
-
-    li.innerHTML=`<dxbl-menu-item adaptive-priority="0" class="dxbl-menu-item" data-dx-style="--dxbl-menu-item-indent-count: 0" dxbl-render-guid="id49890865-f9c7-4645-8078-1cd108892c60" style="--dxbl-menu-item-indent-count: 0;" data-qa-dxbl-loaded="">
-            <a class="dxbl-btn dxbl-btn-text-none" role="none" id="extrato_save">
-                <div class="dxbl-menu-item-text-container">
-                    <span class="dxbl-menu-item-text">Salvar extrato</span>
-                </div>
-            </a>
-        </dxbl-menu-item>`
-
-    bar.appendChild(li);
-
-    const button = document.getElementById("extrato_save");
-
-    return button;
+    const result = [...pages.keys()].sort((a, b) => a - b).flatMap(page => pages.get(page))
+    if (total && result.length !== total)
+        throw new Error(`Carregadas ${result.length} de ${total} publicações. Reabra a seleção e tente novamente.`)
+    return result
 }
 
 function genTableRecorte() {
-    const buttonExtractReport = document.querySelector("#buttonExtractReport")
-
-    if (buttonExtractReport)
+    const existing = document.getElementById("buttonExtractReport")
+    if (!/^\/PublicationDetail(?:\/|$)/i.test(location.pathname)) {
+        existing?.remove()
         return
+    }
+    if (existing) return
+    const actions = document.querySelector(".pd-acoes-todas")
+    const menu = actions || Array.from(document.querySelectorAll("dxbl-menu ul"))
+        .find(list => list.innerText.includes("Home"))
+    if (!menu) return
 
-    const button = createButtonRecorte()
-
-    button.addEventListener("click", event => {
-        event.preventDefault()
-        const items = addItemsToTable()
-        exportToExcel(items)
+    const button = document.createElement("button")
+    button.type = "button"
+    button.id = "extrato_save"
+    button.className = actions ? "secondary-button" : "dxbl-btn dxbl-btn-text-none"
+    button.textContent = "Salvar extrato"
+    button.addEventListener("click", async () => {
+        button.disabled = true
+        button.textContent = "Gerando extrato…"
+        try {
+            exportToExcel(await collectRecorteRows())
+        } catch (error) {
+            alert("Não foi possível gerar o extrato. " + error.message)
+        } finally {
+            button.textContent = "Salvar extrato"
+            button.disabled = false
+        }
     })
+    const wrapper = document.createElement(actions ? "span" : "li")
+    wrapper.id = "buttonExtractReport"
+    if (!actions) wrapper.className = "dxbl-menu-list-item dxbl-menu-item-pos-start"
+    wrapper.append(button)
+    menu.append(wrapper)
 }
 
 function observerMutationForExtractRecorte() {
-    let timeout
-
-    const observer = new MutationObserver(() => {
-        console.log("Mudou!")
-        if (!document.URL.includes("https://recortedigital.oabdf.org.br/PublicationDetail")) return
-
-        clearTimeout(timeout)
-
-        timeout = setTimeout(() => {
-            genTableRecorte()
-        }, 1000) // ajustável
-    })
-
-    observer.observe(document.body, { childList: true, subtree: true })
+    genTableRecorte()
+    new MutationObserver(genTableRecorte).observe(document.body, { childList: true, subtree: true })
 }
