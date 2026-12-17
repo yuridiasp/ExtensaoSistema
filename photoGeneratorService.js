@@ -117,7 +117,7 @@ const atendimentos = {
         height: "114.281px",
         color: "#FFFFFF"
     },
-    "CÁRITAS DF": {
+    "CÁRITAS SANTA MARIA DF": {
         hasFollowUp: true,
         items: {
             data: {
@@ -477,6 +477,7 @@ const tiposAtendimentos = {
     "ATENDIMENTO CAPELA - SE": { local: "CAPELA", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO CARMÓPOLIS - SE": { local: "CARMÓPOLIS", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO CÍVEL": { local: "ARACAJU", natureza: "CÍVEL", advogado: "CÍVEL" },
+    "ATENDIMENTO CÍVEL - (LUDOPATIA)": { local: "ARACAJU", natureza: "CÍVEL", advogado: "CÍVEL" },
     "ATENDIMENTO CÍVEL VIRTUAL": { local: "VIRTUAL - SE", natureza: "CÍVEL", advogado: "CÍVEL" },
     "ATENDIMENTO CONDE - BA": { local: "CONDE", natureza: "CÍVEL", advogado: "CÍVEL" },
     "ATENDIMENTO DR. DIEGO": { local: "ARACAJU", natureza: "PREVIDENCIÁRIO", advogado: "DR. DIEGO" },
@@ -488,13 +489,14 @@ const tiposAtendimentos = {
     "ATENDIMENTO JAPARATUBA - SE": { local: "JAPARATUBA", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO PEDRINHAS - SE": { local: "PEDRINHAS", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO PLANTONISTA (TESTE)": { local: "ARACAJU", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
+    "PREVIDENCIÁRIO - ( 1º VEZ ) - TERÇA Á TARDE": { local: "ARACAJU", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO SANTA MARIA (Filial Aju)": { local: "SANTA MARIA", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO TAGUATINGA - DF": { local: "TAGUATINGA", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO TOBIAS BARRETO - SE": { local: "TOBIAS BARRETO", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO VIRTUAL FILIAIS DF": { local: "VIRTUAL - BSB", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ATENDIMENTO VIRTUAL TRABALHISTA": { local: "VIRTUAL - SE", natureza: "TRABALHISTA", advogado: "TRABALHISTA" },
     "ATENDIMENTO TRABALHISTA": { local: "ARACAJU", natureza: "TRABALHISTA", advogado: "TRABALHISTA" },
-    "CÁRITAS - SANTA MARIA - DF": { local: "CÁRITAS DF", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
+    "CÁRITAS - SANTA MARIA - DF": { local: "CÁRITAS SANTA MARIA DF", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "DR FÁBIO (Filial Santa Maria Aracaju)": { local: "SANTA MARIA", natureza: "PREVIDENCIÁRIO", advogado: "DR. FABIO" },
     "NOVO GAMA - DF": { local: "NOVO GAMA", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "ORIENTAÇÃO DE AUDIÊNCIA": { local: "ARACAJU", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
@@ -509,6 +511,7 @@ const tiposAtendimentos = {
     "VALPARAÍSO - DF": { local: "VALPARAÍSO", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "VIRTUAL - BSB": { local: "VIRTUAL - BSB", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
     "VIRTUAL - SE": { local: "VIRTUAL - SE", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
+    "ATENDIMENTO VIRTUAL - (CLOSER)": { local: "VIRTUAL - SE", natureza: "PREVIDENCIÁRIO", advogado: "PREVIDENCIÁRIO" },
 }
 
 function removeListBackgroundPhotoGen() {
@@ -697,8 +700,8 @@ const setViewLegendDiv = (legendaImagem, local, legendaImagemObject) => {
         legendaImagemObject.advogadoAgendamento.style.top = atendimentos[local]?.items.advogado.top
         legendaImagemObject.advogadoAgendamento.style.left = atendimentos[local]?.items.advogado.left
     }
-    
-    legendaImagem.style.display = atendimentos[local].hasFollowUp ? "flex" : "none"
+    console.log(local)
+    legendaImagem.style.display = atendimentos[local]?.hasFollowUp ? "flex" : "none"
 }
 
 const changeImage = (local, atendimentosSelect, imageBackground, legendaImagem, advogadoFormulario, dataFormulario, horarioFormulario, legendaImagemObject) => {

@@ -116,7 +116,7 @@ function getFeriadosFixos ({ ano, parametro, competencia = null, cliente, portal
                 justicaNacional: [
                     // {data: [7,10], feriado: "DIA DO MAGISTRADO - JUSTIÇA - PONTO FACULTADO DA JUSTIÇA"},
                     {data: [7,11], feriado: "DIA DO MAGISTRADO - JUSTIÇA - PONTO FACULTADO DA JUSTIÇA"},
-                    {data: [9,28], feriado: "DIA DO FUNCIONÁRIO PÚBLICO - JUSTIÇA"},
+                    {data: [9,30], feriado: "DIA DO FUNCIONÁRIO PÚBLICO - JUSTIÇA"},
                     {data: [10,1], feriado: "LEI FEDERAL Nº 5.010/66 - JUSTIÇA"},
                     {data: [5,5], feriado: "CORPUS CHRISTI - JUSTIÇA ESTADUAL - PONTO FACULTADO DA JUSTIÇA"},
                     {data: [11,8], feriado: "DIA DA JUSTIÇA - JUSTIÇA"},
@@ -149,6 +149,7 @@ function getFeriadosFixos ({ ano, parametro, competencia = null, cliente, portal
                     {data: [6,8], feriado: "EMANCIPAÇÃO POLÍTICA DE SERGIPE - SERGIPE"},
                 ],
                 'ARACAJU': [
+                    {data: [11,7], feriado: "PADROEIRA - ARACAJU - PONTO FACULTATIVO DA JUSTIÇA"},
                     {data: [11,8], feriado: "PADROEIRA - ARACAJU"},
                     {data: [2,17], feriado: "ANIVERSÁRIO DE ARACAJU"},
                     {data: [2,16], feriado: "ANIVERSÁRIO DE ARACAJU - PONTO FACULTADO DA JUSTIÇA"}
